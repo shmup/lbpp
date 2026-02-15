@@ -7,7 +7,7 @@
 // @match       https://letterboxd.com/film/*
 // @grant       none
 // @run-at      document-end
-// @version     1.75
+// @version     1.76
 // @downloadURL https://update.greasyfork.org/scripts/510028/Letterboxd%2B%2B.user.js
 // @updateURL https://update.greasyfork.org/scripts/510028/Letterboxd%2B%2B.meta.js
 // ==/UserScript==
@@ -28,32 +28,29 @@
   }
   .custom-link {
     align-items: center;
-    background-color: rgb(14, 116, 162);
+    background-color: #445566;
     border-radius: 3px;
-    color: #fff;
+    color: #bcd;
     display: flex;
     font-weight: bold;
     padding: 5px 10px;
     text-decoration: none;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s, color 0.2s;
   }
   .custom-link:hover {
     color: #fff;
-    background-color: rgb(5, 85, 122);
+    background-color: #506070;
+  }
+  .custom-link:active {
+    color: #bcd;
+    background-color: #3a4a5a;
   }
   .custom-link img {
     width: 16px;
     height: 16px;
     margin-right: 5px;
-    vertical-align: middle;
   }
 `;
-
-  function addStyles(styles) {
-    const styleSheet = document.createElement("style");
-    styleSheet.innerText = styles;
-    document.head.appendChild(styleSheet);
-  }
 
   function getMovieTitle() {
     // Updated selector to match actual HTML structure
@@ -121,80 +118,59 @@
     productionInfo.insertAdjacentElement("afterend", linkContainer);
   }
 
-  function init() {
-    // Add a small delay to ensure the page is fully loaded
-    setTimeout(() => {
-      const movieTitle = getMovieTitle();
-      const releaseYear = getReleaseYear();
+  const movieTitle = getMovieTitle();
+  const releaseYear = getReleaseYear();
 
-      console.debug("Movie title:", movieTitle);
-      console.debug("Release year:", releaseYear);
+  console.debug("Movie title:", movieTitle);
+  console.debug("Release year:", releaseYear);
 
-      if (!movieTitle || !releaseYear) {
-        console.error("Could not find movie title or release year");
-        return;
-      }
-
-      const searchQueries = {
-        BITSEARCH: `${movieTitle} ${releaseYear}`,
-        BTDIG: `${movieTitle} ${releaseYear}`,
-        TD: `${movieTitle} ${releaseYear}`,
-        TPB: `${movieTitle} ${releaseYear}`,
-        WIKI: `${movieTitle} (${releaseYear} film)`,
-        YT: `${movieTitle} ${releaseYear} trailer`,
-        IA: `title:(${movieTitle}) AND mediatype:(movies)`,
-      };
-
-      const links = [
-        {
-          text: "YT",
-          href: `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQueries.YT)}`,
-        },
-        {
-          text: "IA",
-          href: `https://archive.org/search.php?query=${encodeURIComponent(searchQueries.IA)}`,
-        },
-        {
-          text: "WIKI",
-          href: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(searchQueries.WIKI)}&ns0=1`,
-        },
-        {
-          text: "TD",
-          icon: "https://www.torrentday.com/favicon.ico",
-          href: `https://www.torrentday.com/t?q=${encodeURIComponent(searchQueries.TD)};o=seeders&qf=#torrents`,
-        },
-        {
-          text: "TPB",
-          href: `https://thepiratebay.org/search.php?q=${encodeURIComponent(searchQueries.TPB)}&video=on&search=Pirate+Search&page=0&orderby=`,
-        },
-        {
-          text: "BTDIG",
-          href: `https://btdig.com/search?q=${encodeURIComponent(searchQueries.BTDIG)}`,
-        },
-        {
-          text: "BITSEARCH",
-          href: `https://bitsearch.to/search?q=${encodeURIComponent(searchQueries.BITSEARCH)}`,
-        },
-      ];
-
-      addStyles(styles);
-      addLinks(links);
-    }, 1000); // 1 second delay to ensure DOM is ready
+  if (!movieTitle || !releaseYear) {
+    console.error("Could not find movie title or release year");
+    return;
   }
 
-  // Flag to prevent multiple executions
-  let initialized = false;
+  const q = `${movieTitle} ${releaseYear}`;
+  const searchQueries = {
+    DEFAULT: q,
+    WIKI: `${movieTitle} (${releaseYear} film)`,
+    YT: `${q} trailer`,
+    IA: `title:(${movieTitle}) AND mediatype:(movies)`,
+  };
 
-  function safeInit() {
-    if (initialized) return;
-    initialized = true;
-    init();
-  }
+  const links = [
+    {
+      text: "YT",
+      href: `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQueries.YT)}`,
+    },
+    {
+      text: "IA",
+      href: `https://archive.org/search.php?query=${encodeURIComponent(searchQueries.IA)}`,
+    },
+    {
+      text: "WIKI",
+      href: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(searchQueries.WIKI)}&ns0=1`,
+    },
+    {
+      text: "TD",
+      icon: "https://www.torrentday.com/favicon.ico",
+      href: `https://www.torrentday.com/t?q=${encodeURIComponent(searchQueries.DEFAULT)};o=seeders&qf=#torrents`,
+    },
+    {
+      text: "TPB",
+      href: `https://thepiratebay.org/search.php?q=${encodeURIComponent(searchQueries.DEFAULT)}&video=on&search=Pirate+Search&page=0&orderby=`,
+    },
+    {
+      text: "BTDIG",
+      href: `https://btdig.com/search?q=${encodeURIComponent(searchQueries.DEFAULT)}`,
+    },
+    {
+      text: "BITSEARCH",
+      href: `https://bitsearch.to/search?q=${encodeURIComponent(searchQueries.DEFAULT)}`,
+    },
+  ];
 
-  // Try multiple initialization approaches with duplicate prevention
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", safeInit);
-  } else {
-    safeInit();
-  }
+  document.head.appendChild(
+    Object.assign(document.createElement("style"), { textContent: styles }),
+  );
+  addLinks(links);
 })();
