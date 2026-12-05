@@ -7,7 +7,7 @@
 // @match       https://letterboxd.com/film/*
 // @grant       none
 // @run-at      document-end
-// @version     1.76
+// @version     1.77
 // @downloadURL https://update.greasyfork.org/scripts/510028/Letterboxd%2B%2B.user.js
 // @updateURL https://update.greasyfork.org/scripts/510028/Letterboxd%2B%2B.meta.js
 // ==/UserScript==
@@ -129,12 +129,17 @@
     return;
   }
 
-  const q = `${movieTitle} ${releaseYear}`;
+  const title = movieTitle
+    .replace(/['’]/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const q = `${title} ${releaseYear}`;
   const searchQueries = {
     DEFAULT: q,
-    WIKI: `${movieTitle} (${releaseYear} film)`,
+    WIKI: `${title} (${releaseYear} film)`,
     YT: `${q} trailer`,
-    IA: `title:(${movieTitle}) AND mediatype:(movies)`,
+    IA: `title:(${title}) AND mediatype:(movies)`,
   };
 
   const links = [
